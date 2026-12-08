@@ -78,20 +78,37 @@
     }
 
     /* US Letter Sheet Preview Container */
-    .letter-sheet {
+    #sheets-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .sheet-page {
       width: 8.5in;
       min-width: 8.5in;
       max-width: 8.5in;
+      height: 11in;
       min-height: 11in;
+      max-height: 11in;
       background: #ffffff;
       padding: 0.45in 0.5in;
       box-sizing: border-box;
       box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
-      transform-origin: top center;
       color: #0f172a;
       position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+    }
+
+    .sheet-body-area {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
     }
 
     .sheet-columns-2 {
@@ -106,6 +123,18 @@
       width: 100%;
     }
     .sheet-column { min-width: 0; }
+
+    .sheet-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9pt;
+      color: #64748b;
+      flex-shrink: 0;
+    }
 
     /* Stage View Responsive Columns */
     .stage-columns-2 {
@@ -153,7 +182,7 @@
     .sheet-header {
       overflow: visible;
     }
-    #sheet-title {
+    .sheet-title-text {
       line-height: 1.28;
       padding-top: 2px;
       padding-bottom: 6px;
@@ -171,6 +200,10 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+    .sheet-header-pill.hidden,
+    .pdf-exporting .sheet-header-pill.hidden {
+      display: none !important;
+    }
 
     /* Chord Diagram Card Name (HTML above SVG — zero overlap) */
     .chord-card-name {
@@ -183,11 +216,11 @@
     }
 
     /* PDF Export Mode (counteracts html2canvas downward baseline shift) */
-    .letter-sheet.pdf-exporting,
-    .letter-sheet.pdf-exporting .sheet-header {
+    .sheet-page.pdf-exporting,
+    .sheet-page.pdf-exporting .sheet-header {
       overflow: visible !important;
     }
-    .pdf-exporting #sheet-title {
+    .pdf-exporting .sheet-title-text {
       line-height: 1.28 !important;
       padding-bottom: 6px !important;
       overflow: visible !important;
@@ -198,57 +231,11 @@
       padding: 1px 8px 7px 8px !important;
       vertical-align: middle !important;
     }
-    .pdf-exporting .sheet-header-pill {
+    .pdf-exporting .sheet-header-pill:not(.hidden) {
       display: inline-block !important;
       line-height: 1.1 !important;
       padding: 2px 12px 10px 12px !important;
       vertical-align: middle !important;
-    }
-
-    /* Sheet Header & Pills (html2canvas-safe vertical centering) */
-    .sheet-header {
-      overflow: visible;
-    }
-    #sheet-title {
-      line-height: 1.28;
-      padding-top: 2px;
-      padding-bottom: 6px;
-      overflow: visible;
-    }
-    .sheet-header-pill {
-      display: inline-block;
-      line-height: 1.2;
-      padding: 6px 12px;
-      vertical-align: middle;
-      box-sizing: border-box;
-      border-radius: 6px;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    /* Chord Diagram Card Name (HTML above SVG — zero overlap) */
-    .chord-card-name {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      line-height: 1.2;
-      margin-bottom: 4px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    /* PDF Export Mode (prevents clipping & nudges html2canvas pill alignment) */
-    .letter-sheet.pdf-exporting,
-    .letter-sheet.pdf-exporting .sheet-header,
-    .letter-sheet.pdf-exporting #sheet-title {
-      overflow: visible !important;
-    }
-    .letter-sheet.pdf-exporting .section-badge {
-      padding-top: 3px;
-      padding-bottom: 5px;
-    }
-    .letter-sheet.pdf-exporting .sheet-header-pill {
-      padding-top: 5px;
-      padding-bottom: 7px;
     }
 
     /* Inline chord-over-lyric token alignment */
@@ -303,30 +290,6 @@
     .align-right {
       justify-content: flex-end;
       text-align: right;
-    }
-
-    /* Page overflow indicator */
-    .page-limit-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 11in;
-      border-top: 2px dashed #ef4444;
-      pointer-events: none;
-      z-index: 20;
-    }
-    .page-limit-badge {
-      position: absolute;
-      right: 0.5in;
-      top: -12px;
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 8px;
-      border-radius: 9999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
     /* Safe-area support for notched iPhones */
@@ -458,14 +421,23 @@
         width: 100% !important;
         height: auto !important;
       }
-      .letter-sheet {
-        width: 100% !important;
-        min-height: auto !important;
-        padding: 0 !important;
+      #sheets-container {
+        gap: 0 !important;
+      }
+      .sheet-page {
+        width: 8.5in !important;
+        height: 11in !important;
+        min-height: 11in !important;
+        max-height: 11in !important;
+        padding: 0.4in 0.45in !important;
         box-shadow: none !important;
         border: none !important;
+        margin: 0 !important;
       }
-      .page-limit-line { display: none !important; }
+      .sheet-page:not(:last-child) {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
     }
   </style>
 </head>
@@ -902,29 +874,7 @@
 
       <div id="preview-scroll-container" class="flex-1 overflow-auto p-4 sm:p-6 flex justify-center items-start">
         <div id="sheet-scale-wrapper" class="transition-transform duration-150">
-          <article id="letter-sheet" class="letter-sheet">
-            <header class="sheet-header border-b-2 border-slate-900 pb-2.5 mb-3 flex items-end justify-between gap-4">
-              <div class="min-w-0 flex-1" style="overflow: visible;">
-                <h1 id="sheet-title" class="text-2xl font-extrabold tracking-tight text-slate-900">Untitled Song</h1>
-                <p id="sheet-artist" class="text-xs font-medium text-slate-500 mt-0.5"></p>
-              </div>
-              <div class="shrink-0 text-right space-x-1.5" style="white-space: nowrap;">
-                <span id="sheet-tempo-badge" class="hidden sheet-header-pill bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700"></span>
-                <span id="sheet-capo-badge" class="hidden sheet-header-pill bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800"></span>
-                <span class="sheet-header-pill bg-slate-900 text-white text-sm font-extrabold">
-                  Key: <span id="sheet-key">G</span>
-                </span>
-              </div>
-            </header>
-
-            <div id="sheet-diagrams-top" class="hidden mb-3 pb-2.5 border-b border-slate-200 flex flex-wrap gap-2"></div>
-            <div id="sheet-body" class="sheet-columns-2" style="font-size: 10pt; line-height: 1.25;"></div>
-            <div id="sheet-diagrams-bottom" class="hidden mt-3.5 pt-2.5 border-t border-slate-200 flex flex-wrap gap-2"></div>
-
-            <div id="page-limit-line" class="page-limit-line hidden">
-              <span class="page-limit-badge">End of Page 1 (11 in) — Click Auto-Fit</span>
-            </div>
-          </article>
+          <div id="sheets-container"></div>
         </div>
       </div>
     </section>
@@ -1161,57 +1111,304 @@
 
   <script>
     // =========================================================================
-    // OPTIONAL PERMANENT CLOUD URL (Paste your /exec URL to auto-connect forever)
+    // RENDER MULTI-PAGE US LETTER PREVIEW & AUTO-FIT
     // =========================================================================
-    const DEFAULT_CLOUD_URL = "";
+    function createSheetPageElement(pageIndex, effKey, diagHtmlTop) {
+      const page = document.createElement('article');
+      page.className = 'sheet-page';
+      page.dataset.pageIndex = String(pageIndex);
 
-    // =========================================================================
-    // LOCKED CANONICAL STORAGE KEYS + LEGACY MIGRATION
-    // =========================================================================
-    const STORAGE_KEYS = {
-      LIBRARY: 'chordsheet_studio_library_v1',
-      CLOUD_URL: 'chordsheet_studio_cloud_url_v1',
-      CLOUD_TOKEN: 'chordsheet_studio_cloud_token_v1',
-      SETLIST: 'chordsheet_studio_setlist_v1',
-      STAGE_PREFS: 'chordsheet_studio_stage_prefs_v1',
-    };
+      if (pageIndex === 0) {
+        const hasTempo = Boolean(state.tempo.trim());
+        const hasCapo = state.capoFret > 0;
+        page.innerHTML = `
+          <header class="sheet-header border-b-2 border-slate-900 pb-2.5 mb-3 flex items-end justify-between gap-4 shrink-0">
+            <div class="min-w-0 flex-1" style="overflow: visible;">
+              <h1 class="sheet-title-text text-2xl font-extrabold tracking-tight text-slate-900">${escapeHtml(state.title.trim() || 'Untitled Song')}</h1>
+              <p class="text-xs font-medium text-slate-500 mt-0.5">${escapeHtml(state.artist.trim())}</p>
+            </div>
+            <div class="shrink-0 text-right space-x-1.5" style="white-space: nowrap;">
+              <span class="${hasTempo ? '' : 'hidden '}sheet-header-pill bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(state.tempo.trim())}</span>
+              <span class="${hasCapo ? '' : 'hidden '}sheet-header-pill bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">Capo ${state.capoFret}</span>
+              <span class="sheet-header-pill bg-slate-900 text-white text-sm font-extrabold">Key: ${escapeHtml(effKey)}</span>
+            </div>
+          </header>
+          ${diagHtmlTop ? `<div class="sheet-diagrams-top mb-3 pb-2.5 border-b border-slate-200 flex flex-wrap gap-2 shrink-0">${diagHtmlTop}</div>` : ''}
+          <div class="sheet-body-area ${state.columns === 2 ? 'sheet-columns-2' : 'sheet-columns-1'}" style="font-size: ${state.fontSizePt}pt; line-height: 1.25;"></div>
+          <footer class="sheet-footer hidden">
+            <span class="font-semibold text-slate-500 truncate">${escapeHtml(state.title.trim() || 'Untitled Song')}</span>
+            <span class="sheet-page-num font-bold text-slate-600 shrink-0"></span>
+          </footer>
+        `;
+      } else {
+        const capoStr = state.capoFret > 0 ? ` • Capo ${state.capoFret}` : '';
+        page.innerHTML = `
+          <header class="sheet-header border-b border-slate-300 pb-1.5 mb-3 flex items-center justify-between gap-4 shrink-0">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(state.title.trim() || 'Untitled Song')}</span>
+              <span class="text-xs font-semibold text-slate-500 shrink-0">Key: ${escapeHtml(effKey)}${escapeHtml(capoStr)}</span>
+            </div>
+            <span class="sheet-cont-page-num text-xs font-bold text-slate-500 shrink-0"></span>
+          </header>
+          <div class="sheet-body-area ${state.columns === 2 ? 'sheet-columns-2' : 'sheet-columns-1'}" style="font-size: ${state.fontSizePt}pt; line-height: 1.25;"></div>
+          <footer class="sheet-footer hidden">
+            <span class="font-semibold text-slate-500 truncate">${escapeHtml(state.title.trim() || 'Untitled Song')}</span>
+            <span class="sheet-page-num font-bold text-slate-600 shrink-0"></span>
+          </footer>
+        `;
+      }
 
-    const LEGACY_KEYS = {
-      LIBRARY: ['chordsheet_library', 'chordsheet_songs'],
-      CLOUD_URL: ['chordsheet_cloud_url', 'chordsheet_sync_url'],
-      CLOUD_TOKEN: ['chordsheet_cloud_token', 'chordsheet_sync_token'],
-    };
-
-    const APPS_SCRIPT_TEMPLATE = `// ChordSheet Studio — Google Sheets Sync Backend
-// Optional: set a personal PIN below (leave "" for no PIN)
-const SYNC_TOKEN = "";
-
-function getSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName("Songs");
-  if (!sheet) {
-    sheet = ss.insertSheet("Songs");
-    sheet.appendRow(["id", "title", "artist", "key", "updatedAt", "payload"]);
-  }
-  return sheet;
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  try {
-    if (SYNC_TOKEN && (!e.parameter || e.parameter.token !== SYNC_TOKEN)) {
-      return jsonResponse({ ok: false, error: "Invalid PIN / Token" });
+      const body = page.querySelector('.sheet-body-area');
+      const cols = [];
+      for (let c = 0; c < state.columns; c++) {
+        const col = document.createElement('div');
+        col.className = 'sheet-column';
+        body.appendChild(col);
+        cols.push(col);
+      }
+      return { page, body, cols };
     }
-    const sheet = getSheet();
-    const rows = sheet.getDataRange().getValues();
-    const songs = [];
-    for (let i = 1; i < rows.length; i++) {
-      if (rows[i][5]) {
-        try { songs.push(JSON.parse(rows[i][5])); } catch (err) {}
+
+    function getAvailableColumnHeight(pageObj) {
+      // Reserve space for potential multi-page footer + safety buffer
+      const pageH = pageObj.page.clientHeight || (11 * 96);
+      const style = window.getComputedStyle(pageObj.page);
+      const padT = parseFloat(style.paddingTop) || 43;
+      const padB = parseFloat(style.paddingBottom) || 43;
+      const headerEl = pageObj.page.querySelector('.sheet-header');
+      const diagEl = pageObj.page.querySelector('.sheet-diagrams-top');
+      const headerH = headerEl ? headerEl.offsetHeight + 12 : 0;
+      const diagH = diagEl ? diagEl.offsetHeight + 12 : 0;
+      const footerReserve = 30;
+      const safetyBuffer = 10;
+      return Math.max(120, pageH - padT - padB - headerH - diagH - footerReserve - safetyBuffer);
+    }
+
+    function renderSheet() {
+      const container = safeEl('sheets-container');
+      if (!container) return;
+
+      const steps = getDisplaySteps();
+      const effKey = getEffectiveKey();
+      const sections = parseChartIntoSections(state.rawChart);
+      const uniqueChords = extractUniqueChords(state.rawChart, steps, state.preferFlats);
+      const diagHtml = renderDiagramsHtml(uniqueChords, false);
+      const diagTop = state.diagramPlacement === 'top' ? diagHtml : '';
+      const diagBottom = state.diagramPlacement === 'bottom' ? diagHtml : '';
+
+      container.innerHTML = '';
+
+      const pages = [];
+      const addPage = () => {
+        const p = createSheetPageElement(pages.length, effKey, pages.length === 0 ? diagTop : '');
+        container.appendChild(p.page);
+        pages.push(p);
+        return p;
+      };
+
+      let currentPage = addPage();
+      let colIdx = 0;
+      let maxColH = getAvailableColumnHeight(currentPage);
+
+      const advanceColumn = () => {
+        if (colIdx + 1 < state.columns) {
+          colIdx++;
+        } else {
+          currentPage = addPage();
+          colIdx = 0;
+          maxColH = getAvailableColumnHeight(currentPage);
+        }
+      };
+
+      // Place each section block sequentially without breaking musical flow
+      for (const sec of sections) {
+        const temp = document.createElement('div');
+        temp.innerHTML = renderSectionBlockHtml(sec, steps, state.preferFlats, false);
+        const secEl = temp.firstElementChild;
+        if (!secEl) continue;
+
+        let col = currentPage.cols[colIdx];
+        col.appendChild(secEl);
+
+        if (col.scrollHeight > maxColH) {
+          if (col.children.length > 1) {
+            // Move whole section to next column / next page
+            col.removeChild(secEl);
+            advanceColumn();
+            col = currentPage.cols[colIdx];
+            col.appendChild(secEl);
+          }
+
+          // Edge case: single giant section taller than an empty column -> split cleanly between lines
+          if (col.scrollHeight > maxColH && col.children.length === 1) {
+            col.removeChild(secEl);
+            const style = getSectionStyle(sec.title, false);
+            const borderStyle = sec.title ? `border-left-color: ${style.border};` : 'border-left-color: transparent; padding-left: 0;';
+
+            const makePartialSection = (includeBadge) => {
+              const div = document.createElement('div');
+              div.className = 'song-section';
+              div.setAttribute('style', borderStyle);
+              if (includeBadge && sec.title) {
+                div.innerHTML = `<div class="section-badge" style="background-color: ${style.bg}; color: ${style.text};">${escapeHtml(sec.title)}</div>`;
+              }
+              return div;
+            };
+
+            let partEl = makePartialSection(true);
+            col.appendChild(partEl);
+
+            for (const line of sec.lines) {
+              const lineWrap = document.createElement('div');
+              lineWrap.innerHTML = renderLineHtml(line, steps, state.preferFlats);
+              const lineNode = lineWrap.firstElementChild;
+              if (!lineNode) continue;
+
+              partEl.appendChild(lineNode);
+              if (col.scrollHeight > maxColH && partEl.children.length > 1) {
+                partEl.removeChild(lineNode);
+                advanceColumn();
+                col = currentPage.cols[colIdx];
+                partEl = makePartialSection(false);
+                partEl.appendChild(lineNode);
+                col.appendChild(partEl);
+              }
+            }
+          }
+        }
+      }
+
+      // Optional bottom diagrams on the last page (or new page if they overflow)
+      if (diagBottom) {
+        const lastPage = pages[pages.length - 1];
+        const diagBox = document.createElement('div');
+        diagBox.className = 'mt-3 pt-2.5 border-t border-slate-200 flex flex-wrap gap-2 shrink-0';
+        diagBox.innerHTML = diagBottom;
+        const footerEl = lastPage.page.querySelector('.sheet-footer');
+        lastPage.page.insertBefore(diagBox, footerEl);
+        if (lastPage.page.scrollHeight > lastPage.page.clientHeight + 4) {
+          lastPage.page.removeChild(diagBox);
+          const extra = addPage();
+          extra.page.insertBefore(diagBox, extra.page.querySelector('.sheet-footer'));
+        }
+      }
+
+      // Show page numbers & footers when multi-page
+      const totalPages = pages.length;
+      pages.forEach((p, idx) => {
+        const footer = p.page.querySelector('.sheet-footer');
+        const pageNum = p.page.querySelector('.sheet-page-num');
+        const contNum = p.page.querySelector('.sheet-cont-page-num');
+        const label = `Page ${idx + 1} of ${totalPages}`;
+        if (contNum) contNum.textContent = label;
+        if (footer && pageNum) {
+          if (totalPages > 1) {
+            pageNum.textContent = label;
+            footer.classList.remove('hidden');
+          } else {
+            footer.classList.add('hidden');
+          }
+        }
+      });
+
+      // Update live summary pills & page count status badge
+      safeSetText('pill-tone-capo', `Key ${effKey} • Capo ${state.capoFret}`);
+      safeSetText('pill-diagrams', state.diagramMode.charAt(0).toUpperCase() + state.diagramMode.slice(1));
+      safeSetText('pill-layout', `${state.columns} Col • ${state.showSectionColors ? 'Colors On' : 'B&W'}`);
+
+      const status = safeEl('page-fit-status');
+      if (status) {
+        status.textContent = totalPages === 1 ? '1 Page' : `${totalPages} Pages`;
+        status.className = totalPages === 1
+          ? 'text-[11px] font-semibold px-2 py-1 rounded-md bg-emerald-100 text-emerald-800'
+          : 'text-[11px] font-semibold px-2 py-1 rounded-md bg-indigo-100 text-indigo-800';
+      }
+
+      scalePreviewToContainer();
+      if (state.stageOpen) renderStageView();
+    }
+
+    function scalePreviewToContainer() {
+      const container = safeEl('preview-scroll-container');
+      const wrapper = safeEl('sheet-scale-wrapper');
+      if (!container || !wrapper) return;
+      const availW = container.clientWidth - 32;
+      const sheetW = 8.5 * 96;
+      if (availW > 0 && availW < sheetW) {
+        const scale = Math.max(0.32, availW / sheetW);
+        wrapper.style.transform = `scale(${scale})`;
+        wrapper.style.transformOrigin = 'top center';
+      } else {
+        wrapper.style.transform = 'none';
+      }
+    }
+
+    function autoFitSheet() {
+      let sz = 12.5;
+      let fitted = false;
+      while (sz >= 7.5) {
+        state.fontSizePt = sz;
+        renderSheet();
+        const pageCount = document.querySelectorAll('#sheets-container .sheet-page').length;
+        if (pageCount <= 1) {
+          fitted = true;
+          break;
+        }
+        sz = Math.round((sz - 0.5) * 10) / 10;
+      }
+      const slider = safeEl('slider-font-size');
+      if (slider) slider.value = String(state.fontSizePt);
+      safeSetText('label-font-size', `${state.fontSizePt}pt`);
+      showToast(fitted ? `Auto-Fit to 1 Page (${state.fontSizePt}pt)` : `Min size reached (${state.fontSizePt}pt)`, fitted ? 'success' : 'info');
+    }
+
+    async function exportPdf() {
+      const sheetPages = Array.from(document.querySelectorAll('#sheets-container .sheet-page'));
+      const wrapper = safeEl('sheet-scale-wrapper');
+      const btn = safeEl('btn-download-pdf');
+      if (!sheetPages.length || !window.html2canvas || !window.jspdf) {
+        showToast('PDF libraries still loading...', 'error');
+        return;
+      }
+      const prevTransform = wrapper ? wrapper.style.transform : '';
+      try {
+        if (btn) btn.disabled = true;
+        safeSetText('btn-download-pdf-text', sheetPages.length > 1 ? `Exporting (${sheetPages.length}p)...` : 'Exporting...');
+        if (wrapper) wrapper.style.transform = 'none';
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+
+        for (let i = 0; i < sheetPages.length; i++) {
+          const pageEl = sheetPages[i];
+          if (i > 0) pdf.addPage('letter', 'portrait');
+
+          pageEl.classList.add('pdf-exporting');
+          const canvas = await window.html2canvas(pageEl, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            onclone: (clonedDoc) => {
+              const clonedPage = clonedDoc.querySelector(`.sheet-page[data-page-index="${i}"]`);
+              if (clonedPage) clonedPage.classList.add('pdf-exporting');
+            },
+          });
+          pageEl.classList.remove('pdf-exporting');
+
+          const imgData = canvas.toDataURL('image/png');
+          pdf.addImage(imgData, 'PNG', 0, 0, 215.9, 279.4);
+        }
+
+        const safeName = (state.title || 'chordsheet').replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'chordsheet';
+        pdf.save(`${safeName}.pdf`);
+        showToast(`PDF downloaded (${sheetPages.length} ${sheetPages.length === 1 ? 'page' : 'pages'})!`, 'success');
+      } catch (err) {
+        showToast('PDF export failed: ' + err.message, 'error');
+      } finally {
+        sheetPages.forEach(p => p.classList.remove('pdf-exporting'));
+        if (wrapper) wrapper.style.transform = prevTransform;
+        if (btn) btn.disabled = false;
+        safeSetText('btn-download-pdf-text', 'PDF');
       }
     }
     return jsonResponse({ ok: true, songs: songs });
