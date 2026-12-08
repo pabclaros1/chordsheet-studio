@@ -132,7 +132,9 @@
       print-color-adjust: exact;
     }
     .section-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 0.78em;
       font-weight: 800;
       letter-spacing: 0.06em;
@@ -145,6 +147,62 @@
       box-sizing: border-box;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+    }
+
+    /* Sheet Header & Pills (symmetric centering on screen/print) */
+    .sheet-header {
+      overflow: visible;
+    }
+    #sheet-title {
+      line-height: 1.28;
+      padding-top: 2px;
+      padding-bottom: 6px;
+      overflow: visible;
+    }
+    .sheet-header-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      padding: 6px 12px;
+      vertical-align: middle;
+      box-sizing: border-box;
+      border-radius: 6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Chord Diagram Card Name (HTML above SVG — zero overlap) */
+    .chord-card-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* PDF Export Mode (counteracts html2canvas downward baseline shift) */
+    .letter-sheet.pdf-exporting,
+    .letter-sheet.pdf-exporting .sheet-header {
+      overflow: visible !important;
+    }
+    .pdf-exporting #sheet-title {
+      line-height: 1.28 !important;
+      padding-bottom: 6px !important;
+      overflow: visible !important;
+    }
+    .pdf-exporting .section-badge {
+      display: inline-block !important;
+      line-height: 1 !important;
+      padding: 1px 8px 7px 8px !important;
+      vertical-align: middle !important;
+    }
+    .pdf-exporting .sheet-header-pill {
+      display: inline-block !important;
+      line-height: 1.1 !important;
+      padding: 2px 12px 10px 12px !important;
+      vertical-align: middle !important;
     }
 
     /* Sheet Header & Pills (html2canvas-safe vertical centering) */
@@ -795,7 +853,7 @@
           <button data-section="Pre-Coro" type="button" class="section-insert-btn px-2 py-1 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 hover:bg-amber-200">[Pre-Coro]</button>
           <button data-section="Coro" type="button" class="section-insert-btn px-2 py-1 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 hover:bg-rose-200">[Coro]</button>
           <button data-section="Puente" type="button" class="section-insert-btn px-2 py-1 rounded-md text-[11px] font-bold bg-violet-100 text-violet-800 border border-violet-200 hover:bg-violet-200">[Puente]</button>
-          <button data-section="Instrumental" type="button" class="section-insert-btn px-2 py-1 rounded-md text-[11px] font-bold bg-teal-100 text-teal-800 border border-teal-200 hover:bg-teal-200">[Instrumental]</button>
+          <button data-section="Instrumental" type="button" class="section-insert-btn px-2 py-1 rounded-md text-[11px] font-bold bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200 hover:bg-fuchsia-200">[Instrumental]</button>
           <button data-section="Outro" type="button" class="section-insert-btn px-2 py-1 rounded-md text-[11px] font-bold bg-slate-200 text-slate-700 border border-slate-300 hover:bg-slate-300">[Outro]</button>
         </div>
 
@@ -1498,8 +1556,8 @@ function doPost(e) {
       }
       if (/instrumental|solo|interludio/.test(t)) {
         return isDark
-          ? { border: '#14b8a6', bg: 'rgba(20,184,166,0.22)', text: '#5eead4' }
-          : { border: '#0d9488', bg: '#ccfbf1', text: '#115e59' };
+          ? { border: '#e879f9', bg: 'rgba(192, 38, 211, 0.24)', text: '#f5d0fe' }
+          : { border: '#c026d3', bg: '#fae8ff', text: '#86198f' };
       }
       if (/outro|final|tag/.test(t)) {
         return isDark
@@ -1886,7 +1944,17 @@ Mi [Em]Dios, mi [D]Salva[G]dor
         const limitLine = safeEl('page-limit-line');
         if (limitLine) limitLine.classList.add('hidden');
 
-        const canvas = await window.html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const canvas = await window.html2canvas(sheet, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          onclone: (clonedDoc) => {
+            const clonedSheet = clonedDoc.getElementById('letter-sheet');
+            if (clonedSheet) {
+              clonedSheet.classList.add('pdf-exporting');
+            }
+          },
+        });
         const imgData = canvas.toDataURL('image/png');
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter' });
