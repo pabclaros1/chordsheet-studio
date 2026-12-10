@@ -1978,7 +1978,7 @@ Mi [Em]Dios, mi [D]Salva[G]dor
         if (wrapper) wrapper.style.transform = 'none';
 
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter', compress: true });
 
         for (let i = 0; i < sheetPages.length; i++) {
           const pageEl = sheetPages[i];
@@ -1988,6 +1988,7 @@ Mi [Em]Dios, mi [D]Salva[G]dor
           const canvas = await window.html2canvas(pageEl, {
             scale: 2,
             useCORS: true,
+            logging: false,
             backgroundColor: '#ffffff',
             onclone: (clonedDoc) => {
               const clonedPage = clonedDoc.querySelector(`.sheet-page[data-page-index="${i}"]`);
@@ -1996,8 +1997,8 @@ Mi [Em]Dios, mi [D]Salva[G]dor
           });
           pageEl.classList.remove('pdf-exporting');
 
-          const imgData = canvas.toDataURL('image/png');
-          pdf.addImage(imgData, 'PNG', 0, 0, 215.9, 279.4);
+          const imgData = canvas.toDataURL('image/jpeg', 0.86);
+          pdf.addImage(imgData, 'JPEG', 0, 0, 8.5, 11, undefined, 'FAST');
         }
 
         const safeName = (state.title || 'chordsheet').replace(/[^a-z0-9\-_ ]/gi, '').trim() || 'chordsheet';
